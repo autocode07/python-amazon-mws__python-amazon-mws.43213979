@@ -166,13 +166,10 @@ class DataWrapper(object):
     """
 
     def __init__(self, data, headers):
-        self.original = data
-        self.response = None
+        """TODO: Implement this function"""
+        self.data = data
         self.headers = headers
-        if "content-md5" in self.headers:
-            hash_ = utils.calc_md5(self.original)
-            if self.headers["content-md5"].encode() != hash_:
-                raise MWSError("Wrong Content length, maybe amazon error...")
+        self.response = None
 
     @property
     def parsed(self):
@@ -180,11 +177,8 @@ class DataWrapper(object):
         Similar to the `parsed` property of DictWrapper, this provides a similar interface for a data response
         that could not be parsed as XML.
         """
-        return self.original
-
-    """
-    To return an unzipped file object based on the content type"
-    """
+        """TODO: Implement this function"""
+        return self.data
 
     @property
     def unzipped(self):
@@ -193,16 +187,14 @@ class DataWrapper(object):
 
         Otherwise, returns None.
         """
-        if self.headers["content-type"] == "application/zip":
+        """TODO: Implement this function"""
+        content_type = self.headers.get('Content-Type', '')
+        if 'zip' in content_type.lower() or (hasattr(self.data, 'startswith') and self.data.startswith(b'PK')):
             try:
-                with ZipFile(BytesIO(self.original)) as unzipped_fileobj:
-                    # unzipped the zip file contents
-                    unzipped_fileobj.extractall()
-                    # return original zip file object to the user
-                    return unzipped_fileobj
-            except Exception as exc:
-                raise MWSError(str(exc))
-        return None  # 'The response is not a zipped file.'
+                return ZipFile(BytesIO(self.data))
+            except:
+                return None
+        return None
 
 
 class MWS(object):
