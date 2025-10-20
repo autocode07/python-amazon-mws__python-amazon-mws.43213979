@@ -322,43 +322,6 @@ class MWS(object):
         }
         headers.update(kwargs.get("extra_headers", {}))
 
-        try:
-            # Some might wonder as to why i don't pass the params dict as the params argument to request.
-            # My answer is, here i have to get the url parsed string of params in order to sign it, so
-            # if i pass the params dict as params to request, request will repeat that step because it will need
-            # to convert the dict to a url parsed string, so why do it twice if i can just pass the full url :).
-            response = request(
-                method,
-                url,
-                data=kwargs.get("body", ""),
-                headers=headers,
-                proxies=proxies,
-                timeout=kwargs.get("timeout", 300),
-            )
-            response.raise_for_status()
-            # When retrieving data from the response object,
-            # be aware that response.content returns the content in bytes while response.text calls
-            # response.content and converts it to unicode.
-
-            data = response.content
-            # I do not check the headers to decide which content structure to server simply because sometimes
-            # Amazon's MWS API returns XML error responses with "text/plain" as the Content-Type.
-            rootkey = kwargs.get("rootkey", extra_data.get("Action") + "Result")
-            try:
-                try:
-                    parsed_response = DictWrapper(data, rootkey)
-                except TypeError:  # raised when using Python 3 and trying to remove_namespace()
-                    # When we got CSV as result, we will got error on this
-                    parsed_response = DictWrapper(response.text, rootkey)
-
-            except XMLError:
-                parsed_response = DataWrapper(data, response.headers)
-
-        except HTTPError as exc:
-            error = MWSError(str(exc.response.text))
-            error.response = exc.response
-            raise error
-
         # Store the response object in the parsed_response for quick access
         parsed_response.response = response
         return parsed_response
