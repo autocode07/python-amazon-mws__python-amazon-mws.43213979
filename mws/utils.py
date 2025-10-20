@@ -128,9 +128,7 @@ def calc_md5(string):
     """
     Calculates the MD5 encryption for the given string
     """
-    md5_hash = hashlib.md5()
-    md5_hash.update(string)
-    return base64.b64encode(md5_hash.digest()).strip(b"\n")
+    return hashlib.md5(string.encode('utf-8')).hexdigest()
 
 
 def enumerate_param(param, values):
