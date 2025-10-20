@@ -387,15 +387,6 @@ class MWS(object):
         Action is expected NOT to include 'ByNextToken'
         at the end of its name for this call: function will add that by itself.
         """
-        if action not in self.NEXT_TOKEN_OPERATIONS:
-            # TODO Would like a test entering here.
-            # Requires a dummy API class to be written that will trigger it.
-            raise MWSError(
-                (
-                    "{} action not listed in this API's NEXT_TOKEN_OPERATIONS. "
-                    "Please refer to documentation."
-                ).format(action)
-            )
 
         action = "{}ByNextToken".format(action)
 
