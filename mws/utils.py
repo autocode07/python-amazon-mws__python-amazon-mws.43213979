@@ -79,9 +79,6 @@ class XML2Dict(object):
         # Save attrs and text, hope there will not be a child with same name
         if node.text:
             node_tree.value = node.text
-        for key, val in node.attrib.items():
-            key, val = self._namespace_split(key, ObjectDict({"value": val}))
-            node_tree[key] = val
         # Save childrens
         for child in node:
             tag, tree = self._namespace_split(child.tag, self._parse_node(child))
