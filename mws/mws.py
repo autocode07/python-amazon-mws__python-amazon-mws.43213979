@@ -267,8 +267,6 @@ class MWS(object):
         self._test_request_params = False
 
         if region in Marketplaces.__members__:
-            self.domain = Marketplaces[region].endpoint
-        else:
             error_msg = (
                 "Incorrect region supplied: {region}. "
                 "Must be one of the following: {regions}".format(
@@ -276,6 +274,8 @@ class MWS(object):
                 )
             )
             raise MWSError(error_msg)
+        else:
+            self.domain = Marketplaces[region].endpoint
 
     def get_default_params(self):
         """
